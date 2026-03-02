@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>Quran · baca & tandai ayat</title>
+  <!-- Google Fonts : Amiri (arab) + Inter (latin) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & VARIABLES ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #fafaf8;
+      color: #222;
+      line-height: 1.5;
+      transition: background-color 0.3s ease, color 0.2s;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    :root {
+      --primary: #1b7e5c;
+      --primary-light: #e1f3eb;
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --text-main: #222;
+      --text-soft: #4b5563;
+      --border-subtle: #e9ecef;
+      --shadow: 0 8px 20px -6px rgba(0, 40, 20, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
+      --card-hover: 0 20px 28px -8px rgba(0, 70, 40, 0.15);
+      --radius-card: 20px;
+      --radius-small: 16px;
+      --spacing-xs: 8px;
+      --spacing-sm: 12px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+      --transition-default: all 0.25s ease;
+    }
+
+    body.dark {
+      --bg: #121714;
+      --surface: #1e2622;
+      --text-main: #edf2ef;
+      --text-soft: #b6c5bc;
+      --border-subtle: #2f3a34;
+      --shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 20, 0, 0.3);
+      --primary-light: #1e3a30;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+    }
+
+    /* ===== LAYOUT UTAMA ===== */
+    .app-container {
+      max-width: 1200px;  /* lebih lebar untuk grid 5 kolom */
+      margin: 0 auto;
+      padding: var(--spacing-md) var(--spacing-md) var(--spacing-xl);
+      width: 100%;
+      flex: 1;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--spacing-lg);
+      padding: var(--spacing-sm) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .logo h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+
+    .header-controls {
+      display: flex;
+      gap: var(--spacing-sm);
+    }
+
+    .btn-icon {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 40px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: var(--transition-default);
+      color: var(--text-main);
+    }
+
+    .btn-icon:hover {
+      transform: scale(0.92) rotate(8deg);
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 40px;
+      padding: 10px 22px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: var(--transition-default);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* search bar */
+    .search-wrapper {
+      margin-bottom: var(--spacing-lg);
+      animation: fadeSlideDown 0.4s ease;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 16px 26px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 60px;
+      background: var(--surface);
+      font-size: 1rem;
+      color: var(--text-main);
+      box-shadow: var(--shadow);
+      transition: var(--transition-default);
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(27, 126, 92, 0.2);
+      transform: scale(1.01);
+    }
+
+    /* ===== GRID SURAH 5 KOLOM ===== */
+    .surah-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--spacing-md);
+      animation: fadeIn 0.5s ease;
+    }
+
+    .surah-card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: var(--spacing-md) var(--spacing-sm);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition-default);
+      border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .surah-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 30%, var(--primary-light), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 0;
+    }
+
+    .surah-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: var(--card-hover);
+      border-color: var(--primary);
+    }
+
+    .surah-card:hover::before {
+      opacity: 0.4;
+    }
+
+    .surah-number {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 30px;
+      font-size: 1rem;
+      margin-bottom: var(--spacing-xs);
+      position: relative;
+      z-index: 1;
+    }
+
+    .surah-name-latin {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 2px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .surah-sub {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      margin-bottom: var(--spacing-xs);
+      position: relative;
+      z-index: 1;
+    }
+
+    .surah-name-arab {
+      font-family: 'Amiri', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.3;
+      direction: rtl;
+      color: var(--primary);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== DETAIL SURAH ===== */
+    .surah-header-detail {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: var(--spacing-lg);
+      margin-bottom: var(--spacing-lg);
+      box-shadow: var(--shadow);
+      text-align: center;
+      animation: fadeSlideDown 0.4s;
+    }
+
+    .surah-title-arab {
+      font-family: 'Amiri', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1.4;
+      direction: rtl;
+      color: var(--primary);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .surah-title-latin {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .surah-meta {
+      color: var(--text-soft);
+      font-size: 1rem;
+    }
+
+    .back-button {
+      margin-bottom: var(--spacing-md);
+      display: flex;
+    }
+
+    /* ayat container */
+    .ayat-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-lg);
+    }
+
+    .ayat-card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: var(--spacing-lg);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition-default);
+      animation: fadeIn 0.3s ease;
+      position: relative;
+    }
+
+    .ayat-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 12px 24px -12px rgba(27,126,92,0.3);
+    }
+
+    .ayat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .ayat-number {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 30px;
+      display: inline-block;
+    }
+
+    .ayat-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-default);
+      color: white;
+      font-size: 1rem;
+      user-select: none;
+    }
+
+    .ayat-check.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .ayat-text-arab {
+      font-family: 'Amiri', serif;
+      font-size: 26px;
+      direction: rtl;
+      text-align: right;
+      line-height: 2;
+      margin: var(--spacing-sm) 0 var(--spacing-xs);
+      word-break: break-word;
+      font-weight: 500;
+    }
+
+    .ayat-translation {
+      font-size: 15px;
+      color: var(--text-soft);
+      border-top: 1px dashed var(--border-subtle);
+      padding-top: var(--spacing-sm);
+      margin-top: var(--spacing-sm);
+    }
+
+    /* last read banner */
+    .last-read-banner {
+      background: var(--primary-light);
+      border-radius: 60px;
+      padding: 14px 24px;
+      margin-bottom: var(--spacing-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--primary);
+      color: var(--text-main);
+      font-weight: 500;
+      animation: slideInBanner 0.4s ease;
+    }
+
+    .last-read-banner button {
+      background: var(--surface);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      cursor: pointer;
+      transition: var(--transition-default);
+    }
+
+    .last-read-banner button:hover {
+      background: var(--primary);
+      color: white;
+      transform: scale(1.05);
+    }
+
+    /* skeleton loader */
+    .skeleton {
+      background: linear-gradient(90deg, var(--border-subtle) 25%, #d0d9d0 50%, var(--border-subtle) 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: 30px;
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-card {
+      height: 140px;
+      width: 100%;
+    }
+
+    .skeleton-ayat {
+      height: 200px;
+      width: 100%;
+    }
+
+    /* scroll to top */
+    #scrollTopBtn {
+      position: fixed;
+      bottom: 30px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 30px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      box-shadow: 0 8px 20px rgba(0,80,50,0.4);
+      font-size: 2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-default);
+      opacity: 0;
+      visibility: hidden;
+      z-index: 999;
+    }
+
+    #scrollTopBtn.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #scrollTopBtn:hover {
+      background: #0e5e43;
+      transform: scale(1.1) translateY(-3px);
+    }
+
+    /* animasi */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInBanner {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* responsif */
+    @media (max-width: 900px) {
+      .surah-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .surah-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .surah-title-arab {
+        font-size: 2.5rem;
+      }
+      .surah-title-latin {
+        font-size: 1.6rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .surah-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="logo">
+        <h1>Quran • Tandai Ayat</h1>
+      </div>
+      <div class="header-controls">
+        <button class="btn-icon" id="darkModeToggle" aria-label="Dark mode">🌙</button>
+      </div>
+    </header>
+
+    <!-- last read banner -->
+    <div id="lastReadContainer"></div>
+
+    <!-- search input -->
+    <div id="searchContainer" class="search-wrapper">
+      <input type="text" id="searchInput" placeholder="Cari surat (Al-Fatihah, An-Nas...)" autocomplete="off">
+    </div>
+
+    <!-- konten utama -->
+    <main id="content">
+      <!-- diisi js -->
+    </main>
+
+    <!-- tombol kembali -->
+    <div id="backButtonContainer" class="back-button" style="display: none;">
+      <button class="btn-secondary" id="backToListBtn">← Daftar Surat</button>
+    </div>
+  </div>
+
+  <button id="scrollTopBtn" title="Ke atas">↑</button>
+
+  <script>
+    (function() {
+      // ========== KONFIGURASI & STATE ==========
+      const API_BASE = 'https://api.quran.gading.dev';
+      let allSurah = [];
+      let currentView = 'list';
+      let activeSurahNumber = null;
+      let currentAyatElements = []; // untuk keperluan scroll
+
+      // DOM
+      const contentEl = document.getElementById('content');
+      const searchContainer = document.getElementById('searchContainer');
+      const searchInput = document.getElementById('searchInput');
+      const backBtnContainer = document.getElementById('backButtonContainer');
+      const lastReadContainer = document.getElementById('lastReadContainer');
+      const darkModeToggle = document.getElementById('darkModeToggle');
+      const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+      // ========== HELPER ==========
+      function showLoadingSkeleton(type = 'list') {
+        if (type === 'list') {
+          let skeletonHtml = '<div class="surah-grid">';
+          for (let i = 0; i < 15; i++) {
+            skeletonHtml += `<div class="skeleton skeleton-card" style="height:140px; border-radius:20px;"></div>`;
+          }
+          skeletonHtml += '</div>';
+          contentEl.innerHTML = skeletonHtml;
+        } else {
+          contentEl.innerHTML = `
+            <div class="surah-header-detail skeleton" style="height:180px;"></div>
+            <div class="ayat-list">
+              ${Array(8).fill('<div class="ayat-card skeleton skeleton-ayat"></div>').join('')}
+            </div>
+          `;
+        }
+      }
+
+      // ========== LAST READ (SURAH + AYAT) ==========
+      function saveLastRead(surahNumber, ayatNumber, surahName) {
+        const last = { 
+          surahNumber, 
+          ayatNumber, 
+          surahName: surahName || `Surat ${surahNumber}`,
+          timestamp: Date.now() 
+        };
+        localStorage.setItem('quranLastMarked', JSON.stringify(last));
+        renderLastReadBanner();
+      }
+
+      function getLastRead() {
+        try {
+          return JSON.parse(localStorage.getItem('quranLastMarked'));
+        } catch {
+          return null;
+        }
+      }
+
+      function renderLastReadBanner() {
+        const last = getLastRead();
+        if (!last) {
+          lastReadContainer.innerHTML = '';
+          return;
+        }
+        lastReadContainer.innerHTML = `
+          <div class="last-read-banner" id="lastReadBanner">
+            <span>📍 Terakhir ditandai: <strong>${last.surahName} ayat ${last.ayatNumber}</strong></span>
+            <button id="continueMarkedBtn">Lanjutkan</button>
+          </div>
+        `;
+        document.getElementById('continueMarkedBtn')?.addEventListener('click', () => {
+          if (last.surahNumber) {
+            fetchSurahDetail(last.surahNumber, last.ayatNumber); // plus scroll ke ayat
+          }
+        });
+      }
+
+      // ========== FETCH & RENDER LIST SURAH (GRID 5 KOLOM) ==========
+      async function fetchSurahList() {
+        showLoadingSkeleton('list');
+        try {
+          const res = await fetch(`${API_BASE}/surah`);
+          const data = await res.json();
+          allSurah = data.data || [];
+          renderSurahList(allSurah);
+        } catch (err) {
+          contentEl.innerHTML = '<p style="color:red; padding:2rem;">Gagal memuat surat.</p>';
+        }
+      }
+
+      function renderSurahList(surahArray) {
+        if (!surahArray.length) {
+          contentEl.innerHTML = '<p style="text-align:center;">Tidak ditemukan</p>';
+          return;
+        }
+
+        let html = '<div class="surah-grid">';
+        surahArray.forEach(s => {
+          html += `
+            <div class="surah-card" data-surah-number="${s.number}">
+              <span class="surah-number">${s.number}</span>
+              <div class="surah-name-latin">${s.name?.transliteration?.id || s.name?.latin || '-'}</div>
+              <div class="surah-sub">${s.revelation?.id || 'Mekkah'} · ${s.numberOfVerses} ayat</div>
+              <div class="surah-name-arab">${s.name?.short || s.name?.arabic || ''}</div>
+            </div>
+          `;
+        });
+        html += '</div>';
+        contentEl.innerHTML = html;
+
+        document.querySelectorAll('.surah-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const num = card.dataset.surahNumber;
+            if (num) fetchSurahDetail(parseInt(num));
+          });
+        });
+      }
+
+      // ========== DETAIL SURAH + SCROLL KE AYAT TERTENTU ==========
+      async function fetchSurahDetail(surahNumber, scrollToAyat = null) {
+        currentView = 'detail';
+        activeSurahNumber = surahNumber;
+        showLoadingSkeleton('detail');
+        searchContainer.style.display = 'none';
+        backBtnContainer.style.display = 'flex';
+
+        try {
+          const res = await fetch(`${API_BASE}/surah/${surahNumber}`);
+          const data = await res.json();
+          const surah = data.data;
+          const surahName = surah.name?.transliteration?.id || `Surat ${surah.number}`;
+          renderSurahDetail(surah, scrollToAyat);
+        } catch (err) {
+          contentEl.innerHTML = '<p style="color:red; padding:2rem;">Gagal memuat ayat.</p>';
+        }
+      }
+
+      function renderSurahDetail(surah, scrollToAyat = null) {
+        const ayat = surah.verses || [];
+        const namaArab = surah.name?.arabic || surah.name?.short || '';
+        const namaLatin = surah.name?.transliteration?.id || surah.name?.latin || `Surat ${surah.number}`;
+        const jumlahAyat = surah.numberOfVerses || ayat.length;
+        const surahNumber = surah.number;
+
+        // Cek last marked untuk memberi tanda centang pada ayat yang sesuai
+        const lastMarked = getLastRead();
+        const markedAyatNumber = (lastMarked && lastMarked.surahNumber === surahNumber) ? lastMarked.ayatNumber : null;
+
+        let ayatHtml = '';
+        ayat.forEach((v, index) => {
+          const ayatNum = v.number?.inSurah || v.number || (index + 1);
+          const isMarked = (markedAyatNumber === ayatNum);
+          ayatHtml += `
+            <div class="ayat-card" id="ayat-${ayatNum}">
+              <div class="ayat-header">
+                <span class="ayat-number">Ayat ${ayatNum}</span>
+                <div class="ayat-check ${isMarked ? 'checked' : ''}" data-surah="${surahNumber}" data-ayat="${ayatNum}" data-surahname="${namaLatin}" role="checkbox" aria-checked="${isMarked}">${isMarked ? '✓' : ''}</div>
+              </div>
+              <div class="ayat-text-arab">${v.text?.arab || v.text?.ar || ''}</div>
+              <div class="ayat-translation">${v.translation?.id || v.translation?.text || 'Terjemahan tidak tersedia'}</div>
+            </div>
+          `;
+        });
+
+        const detailHtml = `
+          <div class="surah-header-detail">
+            <div class="surah-title-arab">${namaArab}</div>
+            <div class="surah-title-latin">${namaLatin}</div>
+            <div class="surah-meta">${surah.revelation?.id || 'Mekkah'} · ${jumlahAyat} Ayat</div>
+          </div>
+          <div class="ayat-list">
+            ${ayatHtml}
+          </div>
+        `;
+        contentEl.innerHTML = detailHtml;
+
+        // Event listener untuk checkbox centang
+        document.querySelectorAll('.ayat-check').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const surah = btn.dataset.surah;
+            const ayat = btn.dataset.ayat;
+            const surahName = btn.dataset.surahname;
+            const isChecked = btn.classList.contains('checked');
+
+            if (!isChecked) {
+              // Hapus centang dari semua (hanya boleh satu yang ditandai)
+              document.querySelectorAll('.ayat-check').forEach(el => {
+                el.classList.remove('checked');
+                el.textContent = '';
+                el.setAttribute('aria-checked', 'false');
+              });
+              // Centang yang dipilih
+              btn.classList.add('checked');
+              btn.textContent = '✓';
+              btn.setAttribute('aria-checked', 'true');
+              saveLastRead(parseInt(surah), parseInt(ayat), surahName);
+            } else {
+              // Jika sudah dicentang, tidak melakukan apa-apa (bisa juga biarkan tetap)
+              // Atau kita bisa izinkan uncheck? Biarkan tetap, agar tidak bingung.
+            }
+          });
+        });
+
+        // Scroll ke ayat yang diminta (jika ada)
+        if (scrollToAyat) {
+          setTimeout(() => {
+            const targetAyat = document.getElementById(`ayat-${scrollToAyat}`);
+            if (targetAyat) {
+              targetAyat.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              // Efek highlight
+              targetAyat.style.transition = 'background 0.5s';
+              targetAyat.style.background = 'var(--primary-light)';
+              setTimeout(() => targetAyat.style.background = '', 800);
+            }
+          }, 300); // sedikit delay agar render selesai
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      // ========== SEARCH ==========
+      function filterSurahList(keyword) {
+        if (!allSurah.length) return;
+        const lower = keyword.toLowerCase().trim();
+        if (lower === '') {
+          renderSurahList(allSurah);
+          return;
+        }
+        const filtered = allSurah.filter(s => {
+          const latin = (s.name?.transliteration?.id || s.name?.latin || '').toLowerCase();
+          return latin.includes(lower);
+        });
+        renderSurahList(filtered);
+      }
+
+      // ========== BACK TO LIST ==========
+      function backToList() {
+        currentView = 'list';
+        activeSurahNumber = null;
+        searchContainer.style.display = 'block';
+        backBtnContainer.style.display = 'none';
+        renderSurahList(allSurah);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ========== DARK MODE ==========
+      function initDarkMode() {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') {
+          document.body.classList.add('dark');
+          darkModeToggle.textContent = '☀️';
+        } else {
+          darkModeToggle.textContent = '🌙';
+        }
+        darkModeToggle.addEventListener('click', () => {
+          document.body.classList.toggle('dark');
+          const isDark = document.body.classList.contains('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          darkModeToggle.textContent = isDark ? '☀️' : '🌙';
+        });
+      }
+
+      // ========== SCROLL TO TOP ==========
+      window.addEventListener('scroll', () => {
+        scrollTopBtn.classList.toggle('visible', window.scrollY > 300);
+      });
+      scrollTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // ========== INIT ==========
+      async function initApp() {
+        initDarkMode();
+        renderLastReadBanner();
+        await fetchSurahList();
+
+        searchInput.addEventListener('input', (e) => {
+          if (currentView === 'list') filterSurahList(e.target.value);
+        });
+
+        backBtnContainer.addEventListener('click', (e) => {
+          if (e.target.id === 'backToListBtn') backToList();
+        });
+
+        // Jika ada last marked, banner sudah muncul dan tombol lanjut sudah terpasang
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
